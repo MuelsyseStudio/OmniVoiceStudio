@@ -20,7 +20,7 @@
 
 ---
 
-## 二、最终选型与产品级架构设计（VoxPoly Studio）
+## 二、最终选型与产品级架构设计（OmniVoiceStudio）
 
 综合**跨语种保真度 × Windows Blackwell GPU 零坑运行 × 商业友好开源协议 × 一键多语种体验**四个维度，本项目采用：
 

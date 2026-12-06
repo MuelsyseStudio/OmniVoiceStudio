@@ -1,27 +1,27 @@
 <div align="center">
 
-# 🎙️ VoxPoly Studio V3.0 Pro
+# 🎙️ OmniVoiceStudio V3.0 Pro
 
 **开源一站式多语种声纹克隆、AI 双人播客/有声书、视频一键译配与 OpenAI TTS / MCP 生态工作台**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-0D6E6E.svg)](./LICENSE)
 [![Python 3.10-3.12](https://img.shields.io/badge/Python-3.10%20--%203.12-blue.svg)](#快速本地部署)
 [![Engines](https://img.shields.io/badge/Engines-Qwen3--TTS%20%7C%20Chatterbox%20V3%20%7C%20CosyVoice%203-D92D20.svg)](#核心特性v30-pro)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zianxu78-ux/voxpoly-studio/blob/main/colab/VoxPoly_Colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MuelsyseStudio/OmniVoiceStudio/blob/main/colab/VoxPoly_Colab.ipynb)
 
 [简体中文](./README.md) · [English](./README_EN.md) · [开源选型与架构报告](./docs/GITHUB_RESEARCH_AND_ARCHITECTURE.md) · [安全与合规](./SECURITY.md)
 
 <br/>
 
-![VoxPoly Studio Preview](./docs/assets/studio-preview.png)
+![OmniVoiceStudio Preview](./docs/assets/studio-preview.png)
 
 </div>
 
 ---
 
-## ✨ 为什么做 VoxPoly Studio？
+## ✨ 为什么做 OmniVoiceStudio？
 
-GitHub 上优秀的开源 TTS 模型很多，但大多数只停留在单句 Demo。**VoxPoly Studio V3.0 Pro** 把完整的个人与创作者有声内容生产链整合进一个干净的广播级浅色工作台，同时开放 **OpenAI 兼容 API、MCP Server、CLI 批处理与 Docker 部署**：
+GitHub 上优秀的开源 TTS 模型很多，但大多数只停留在单句 Demo。**OmniVoiceStudio V3.0 Pro**（原 VoxPoly Studio）把完整的个人与创作者有声内容生产链整合进一个干净的广播级浅色工作台，同时开放 **OpenAI 兼容 API、MCP Server、CLI 批处理与 Docker 部署**：
 
 > **5–15 秒本人干声** → 降噪质检 + Whisper 识别 → **专有名词发音词典锁词** → **三引擎自由切换** → 一键输出 **10/23 国语言克隆语音、双人 AI 播客、PDF/EPUB 有声书、多说话人译配 MP4（带样式双语 ASS 字幕）与广播级 LUFS 母带**。
 
@@ -41,7 +41,7 @@ GitHub 上优秀的开源 TTS 模型很多，但大多数只停留在单句 Demo
   - **3 套双语 ASS 字幕排版预设**：`横屏电影双语风`、`竖屏短视频醒目黄字`（自动适配 9:16 安全区）、`极简黑底字幕栏`，支持外挂 SRT/ASS 或直接硬压进 MP4；
   - **可选 AI 唇形同步（Lip-Sync）**：内置隔离式 GPU Worker（支持 Colab L4/A100 勾选 MuseTalk）。
 - **📖 专有名词与读音纠错词典 + 🎚️ 广播级 LUFS 母带链路（V3 新增）**
-  - 全局术语词典锁住品牌名/人名/缩写（如 `VoxPoly`、`K8s`、`DeepSeek`），翻译不翻车、读音不念错；
+  - 全局术语词典锁住品牌名/人名/缩写（如 `OmniVoiceStudio`、`K8s`、`DeepSeek`），翻译不翻车、读音不念错；
   - 内置 4 档广播级 FFmpeg DSP 母带预设（`原始干声`、`播客温暖 -16 LUFS`、`短视频高穿透 -14 LUFS`、`有声书柔和 -18 LUFS`），自动在 **隐形水印嵌入前** 执行，兼顾专业听感与 100% 水印可检出。
 - **🔌 开放开发者生态：OpenAI 兼容 API + MCP Server + CLI + Docker（V3 新增）**
   - **OpenAI `/v1/audio/speech`**：零改造接入 **Cherry Studio / OpenWebUI / LobeChat / Obsidian TTS**，直接用你的真实声纹朗读 AI 回复；
@@ -64,7 +64,7 @@ curl -X POST http://127.0.0.1:8765/v1/audio/speech \
   -d '{
     "model": "voxpoly-qwen3-1.7b",
     "voice": "demo_official",
-    "input": "你好，这是通过 OpenAI 兼容接口合成的 VoxPoly 真实声纹。",
+    "input": "你好，这是通过 OpenAI 兼容接口合成的 OmniVoiceStudio 真实声纹。",
     "response_format": "mp3"
   }' --output speech.mp3
 ```
@@ -77,9 +77,9 @@ curl -X POST http://127.0.0.1:8765/v1/audio/speech \
 {
   "mcpServers": {
     "voxpoly": {
-      "command": "/path/to/voxpoly-studio/.venv/bin/python",
+      "command": "/path/to/OmniVoiceStudio/.venv/bin/python",
       "args": ["-m", "backend.mcp_server"],
-      "cwd": "/path/to/voxpoly-studio",
+      "cwd": "/path/to/OmniVoiceStudio",
       "env": {
         "VOXPOLY_API_URL": "http://127.0.0.1:8765"
       }
@@ -97,7 +97,7 @@ curl -X POST http://127.0.0.1:8765/v1/audio/speech \
 python -m backend.cli voices
 
 # 单句多语种克隆 + 播客母带
-python -m backend.cli speak --voice demo_official --text "Welcome to VoxPoly V3" --langs zh,en,ja --mastering podcast --out ./out
+python -m backend.cli speak --voice demo_official --text "Welcome to OmniVoiceStudio V3" --langs zh,en,ja --mastering podcast --out ./out
 
 # 批量把整个目录的 PDF / EPUB / Markdown 转为多语种有声书
 python -m backend.cli batch ./my_books --voice demo_official --langs zh,en --mastering audiobook --out ./audiobooks
@@ -140,8 +140,8 @@ docker compose up -d
 ### Windows 一键安装与启动
 
 ```bat
-git clone https://github.com/zianxu78-ux/voxpoly-studio.git
-cd voxpoly-studio
+git clone https://github.com/MuelsyseStudio/OmniVoiceStudio.git
+cd OmniVoiceStudio
 install_windows.bat
 start_windows.bat
 ```
@@ -152,8 +152,8 @@ start_windows.bat
 ### Linux / macOS（含 Apple Silicon M1–M4）
 
 ```bash
-git clone https://github.com/zianxu78-ux/voxpoly-studio.git
-cd voxpoly-studio
+git clone https://github.com/MuelsyseStudio/OmniVoiceStudio.git
+cd OmniVoiceStudio
 chmod +x install_linux_mac.sh start_linux_mac.sh
 ./install_linux_mac.sh            # 可按需加 --with-demucs --with-chatterbox --with-cosyvoice3 --all
 ./start_linux_mac.sh
@@ -161,13 +161,15 @@ chmod +x install_linux_mac.sh start_linux_mac.sh
 
 ### ☁️ Google Colab 一键云端部署（使用你自己的免费或 Pro 算力积分）
 
-1. 点击 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zianxu78-ux/voxpoly-studio/blob/main/colab/VoxPoly_Colab.ipynb) 在你的 Google 账号中打开 [colab/VoxPoly_Colab.ipynb](./colab/VoxPoly_Colab.ipynb)（完全运行在你自己的 Colab 实例与 Google Drive 中）；
+1. 点击 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MuelsyseStudio/OmniVoiceStudio/blob/main/colab/VoxPoly_Colab.ipynb) 在你的 Google 账号中打开 [colab/VoxPoly_Colab.ipynb](./colab/VoxPoly_Colab.ipynb)（完全运行在你自己的 Colab 实例与 Google Drive 中）；
 2. 选择 **`L4` / `A100`**（或 `T4`）GPU 运行时，依次运行 4 个 Cell；
 3. **默认仅开放 Colab 官方 Google 账号私密 HTTPS 入口（公网隧道默认关闭）**；若需手动开启 Cloudflare 公网链接供外部调用 `/v1/audio/speech`，必须先在 Step 3 填写 `ACCESS_TOKEN`（全站保护 `/api/*`、`/v1/*` 与 `/media/*` 音视频文件）。
 
 ---
 
 ## ⚙️ 常用环境变量
+
+> 为保持对已有部署、API 模型 ID（`voxpoly-*`）与 MCP 工具名的向后兼容，运行时环境变量前缀沿用 `VOXPOLY_*`。
 
 | 变量名 | 默认值 | 说明 |
 | :--- | :--- | :--- |
