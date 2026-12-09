@@ -511,3 +511,197 @@ def test_pinned_http_fetch_llm_connection_guard_and_cookie_not_locked_by_brutefo
     with TestClient(app) as c_no_tok:
         r422 = c_no_tok.post("/api/auth/session", json={"token": 12345})
         assert r422.status_code == 422 and "no-store" in r422.headers.get("cache-control", "").lower()
+
+
+def _extract_js_function(source: str, func_name: str) -> str:
+    start = source.index(f"function {func_name}(")
+    brace_start = source.index("{", start)
+    depth = 0
+    for idx in range(brace_start, len(source)):
+        ch = source[idx]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start : idx + 1]
+    raise AssertionError(f"Unclosed function {func_name}")
+
+
+def _parse_css_rules_for_width(css: str, width: int) -> dict[str, dict[str, str]]:
+    """Minimal brace-balanced CSS parser evaluating @media width rules in source order."""
+    import re
+
+    clean = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    resolved: dict[str, dict[str, str]] = {}
+
+    def _media_matches(query: str) -> bool:
+        if "prefers-reduced-motion" in query:
+            return False
+        for bound_kind, px_str in re.findall(r"(min|max)-width\s*:\s*(\d+)px", query):
+            px = int(px_str)
+            if bound_kind == "min" and width < px:
+                return False
+            if bound_kind == "max" and width > px:
+                return False
+        return True
+
+    def _walk(block: str) -> None:
+        i = 0
+        n = len(block)
+        while i < n:
+            while i < n and block[i].isspace():
+                i += 1
+            if i >= n:
+                break
+            open_idx = block.find("{", i)
+            if open_idx == -1:
+                break
+            header = block[i:open_idx].strip()
+            depth = 1
+            j = open_idx + 1
+            while j < n and depth > 0:
+                if block[j] == "{":
+                    depth += 1
+                elif block[j] == "}":
+                    depth -= 1
+                j += 1
+            body = block[open_idx + 1 : j - 1]
+            i = j
+            if header.startswith("@media"):
+                if _media_matches(header):
+                    _walk(body)
+            elif header.startswith("@"):
+                continue
+            else:
+                decls: dict[str, str] = {}
+                for part in body.split(";"):
+                    if ":" not in part:
+                        continue
+                    prop, val = part.split(":", 1)
+                    decls[prop.strip()] = re.sub(r"\s+", " ", val.strip())
+                for sel in header.split(","):
+                    sel_norm = re.sub(r"\s+", " ", sel.strip())
+                    if sel_norm:
+                        resolved.setdefault(sel_norm, {}).update(decls)
+
+    _walk(clean)
+    return resolved
+
+
+def test_frontend_podcast_speakers_html_escaped():
+    root = Path(__file__).resolve().parent.parent
+    app_js = (root / "frontend" / "app.js").read_text(encoding="utf-8")
+
+    # Backend dialogue parser permits HTML metacharacters inside bracketed speaker tags
+    _, speakers = parse_dialogue_script("[<img src=x onerror=1>]: 测试台词")
+    assert speakers == ["<img src=x onerror=1>"]
+
+    fn = _extract_js_function(app_js, "renderActivePodcast")
+    assert '${escapeHtml((pod.speakers || []).join(" / "))}' in fn
+    assert '${(pod.speakers || []).join(" / ")}' not in fn
+
+
+def test_frontend_lang_chips_aria_pressed_and_focus_restore():
+    from bs4 import BeautifulSoup
+
+    root = Path(__file__).resolve().parent.parent
+    app_js = (root / "frontend" / "app.js").read_text(encoding="utf-8")
+    index_html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
+    soup = BeautifulSoup(index_html, "html.parser")
+
+    for chip_container_id in ("podLangChips", "vidLangChips"):
+        el = soup.find(id=chip_container_id)
+        assert el is not None and el.get("role") == "group"
+
+    pod_fn = _extract_js_function(app_js, "renderPodcastLangChips")
+    assert 'data-pod-lang=' in pod_fn
+    assert 'aria-pressed=' in pod_fn
+    assert 'box.querySelector(`[data-pod-lang="${CSS.escape(c)}"]`)?.focus()' in pod_fn
+
+    vid_fn = _extract_js_function(app_js, "renderVideoLangChips")
+    assert 'data-vid-lang=' in vid_fn
+    assert 'aria-pressed=' in vid_fn
+    assert 'box.querySelector(`[data-vid-lang="${CSS.escape(c)}"]`)?.focus()' in vid_fn
+
+
+def test_frontend_video_timeline_placeholder_matches_button_label():
+    from bs4 import BeautifulSoup
+
+    root = Path(__file__).resolve().parent.parent
+    app_js = (root / "frontend" / "app.js").read_text(encoding="utf-8")
+    index_html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
+    soup = BeautifulSoup(index_html, "html.parser")
+
+    btn = soup.find(id="btnVideoTranslate")
+    assert btn is not None
+    btn_label = btn.get_text(strip=True)
+    assert btn_label == "翻译字幕"
+
+    assert "一键等时长翻译字幕" not in app_js
+    assert f'placeholder="点击「{btn_label}」自动生成"' in app_js
+
+
+def test_frontend_responsive_css_breakpoints_for_medium_viewports():
+    import re
+
+    root = Path(__file__).resolve().parent.parent
+    css = (root / "frontend" / "styles.css").read_text(encoding="utf-8")
+
+    # Inverted desktop-only rule must not exist
+    assert not re.search(r"@media\s*\(\s*min-width\s*:\s*1181px\s*\)", css)
+
+    # .video-config-box .form-row-2 stays single-column across every viewport width
+    for width in (1440, 1181, 1180, 1024, 960, 900, 851, 850, 780, 768, 640, 571, 570, 390):
+        rules = _parse_css_rules_for_width(css, width)
+        assert rules[".video-config-box .form-row-2"]["grid-template-columns"] == "minmax(0, 1fr)"
+
+    # Desktop (>=1181px) preserves multi-column workspace grids
+    for width in (1440, 1181):
+        rules = _parse_css_rules_for_width(css, width)
+        assert rules[".video-overview-grid"]["grid-template-columns"] == "minmax(0, 1fr) minmax(0, 1.25fr)"
+        assert rules[".video-outputs-grid"]["grid-template-columns"] == "repeat(2, minmax(0, 1fr))"
+        assert rules[".lang-grid"]["grid-template-columns"] == "repeat(5, minmax(0, 1fr))"
+        assert rules[".form-row-3"]["grid-template-columns"] == "repeat(3, minmax(0, 1fr))"
+        assert rules[".seg-row"]["grid-template-columns"] == "126px minmax(0, 1fr) minmax(0, 1fr)"
+
+    # Medium widths (571px-1180px): video overview/outputs/segments collapse; lang-grid and form-row-3 adapt
+    for width in (1180, 1024, 960, 900, 851, 850, 780, 768, 640, 571):
+        rules = _parse_css_rules_for_width(css, width)
+        assert rules[".video-overview-grid"]["grid-template-columns"] == "minmax(0, 1fr)"
+        assert rules[".video-outputs-grid"]["grid-template-columns"] == "minmax(0, 1fr)"
+        assert rules[".seg-row"]["grid-template-columns"] == "minmax(0, 1fr)"
+        assert rules[".lang-grid"]["grid-template-columns"] == "repeat(auto-fit, minmax(140px, 1fr))"
+        assert rules[".form-row-3"]["grid-template-columns"] != "repeat(3, minmax(0, 1fr))"
+
+    # Narrow 2-column split-screen (851px-1020px) and tablet/narrow widths (571px-780px) collapse cramped inner grids
+    for width in (1020, 900, 851):
+        rules = _parse_css_rules_for_width(css, width)
+        for sel in (
+            ".engine-selector-grid",
+            ".per-lang-grid",
+            ".history-list",
+            ".form-row-3",
+            ".speaker-assign-grid",
+            ".main-console .form-row-2",
+        ):
+            assert rules[sel]["grid-template-columns"] == "minmax(0, 1fr)", f"{sel} at {width}px"
+
+    for width in (780, 768, 640, 571):
+        rules = _parse_css_rules_for_width(css, width)
+        for sel in (
+            ".engine-selector-grid",
+            ".per-lang-grid",
+            ".history-list",
+            ".form-row-2",
+            ".form-row-3",
+            ".speaker-assign-grid",
+        ):
+            assert rules[sel]["grid-template-columns"] == "minmax(0, 1fr)", f"{sel} at {width}px"
+
+    # Mobile (<=570px) preserves compact mobile layout rules
+    for width in (570, 390):
+        rules = _parse_css_rules_for_width(css, width)
+        assert rules[".lang-grid"]["grid-template-columns"] == "repeat(auto-fit, minmax(96px, 1fr))"
+        assert rules[".audio-transport"]["grid-template-columns"] == "minmax(0, 1fr)"
+        assert rules[".url-import-bar"]["flex-direction"] == "column"

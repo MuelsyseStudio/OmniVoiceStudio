@@ -1200,7 +1200,10 @@
 
     const box = $("podLangChips");
     box.innerHTML = langs
-      .map((l) => `<button type="button" class="preset-chip ${state.podSelectedLangs.has(l.code) ? "active" : ""}" data-pod-lang="${escapeHtml(l.code)}">${escapeHtml(l.region_tag)} ${escapeHtml(l.label_zh)}</button>`)
+      .map((l) => {
+        const active = state.podSelectedLangs.has(l.code);
+        return `<button type="button" class="preset-chip ${active ? "active" : ""}" data-pod-lang="${escapeHtml(l.code)}" aria-pressed="${active}">${escapeHtml(l.region_tag)} ${escapeHtml(l.label_zh)}</button>`;
+      })
       .join("");
     box.querySelectorAll("[data-pod-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1212,6 +1215,7 @@
           state.podSelectedLangs.add(c);
         }
         renderPodcastLangChips();
+        box.querySelector(`[data-pod-lang="${CSS.escape(c)}"]`)?.focus();
       });
     });
   }
@@ -1397,7 +1401,7 @@
                   <span class="track-code">${escapeHtml(t.region_tag || t.lang_code.toUpperCase())}</span>
                   <span class="track-title">${escapeHtml(pod.title)} · ${escapeHtml(t.lang_label)}版</span>
                 </div>
-                <span class="count-mono">${(pod.speakers || []).join(" / ")}</span>
+                <span class="count-mono">${escapeHtml((pod.speakers || []).join(" / "))}</span>
               </div>
               <div class="wave-player">
                 <button type="button" class="play-btn teal" data-play-pod="${escapeHtml(t.lang_code)}" aria-label="播放播客">
@@ -1495,7 +1499,10 @@
 
     const box = $("vidLangChips");
     box.innerHTML = langs
-      .map((l) => `<button type="button" class="preset-chip ${state.videoSelectedLangs.has(l.code) ? "active" : ""}" data-vid-lang="${escapeHtml(l.code)}">${escapeHtml(l.region_tag)} ${escapeHtml(l.label_zh)}</button>`)
+      .map((l) => {
+        const active = state.videoSelectedLangs.has(l.code);
+        return `<button type="button" class="preset-chip ${active ? "active" : ""}" data-vid-lang="${escapeHtml(l.code)}" aria-pressed="${active}">${escapeHtml(l.region_tag)} ${escapeHtml(l.label_zh)}</button>`;
+      })
       .join("");
     box.querySelectorAll("[data-vid-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1507,6 +1514,7 @@
           state.videoSelectedLangs.add(c);
         }
         renderVideoLangChips();
+        box.querySelector(`[data-vid-lang="${CSS.escape(c)}"]`)?.focus();
         renderActiveVideo();
       });
     });
@@ -1645,7 +1653,7 @@
             <span class="speaker-tag">${escapeHtml(s.speaker || "SPEAKER_1")}</span>
           </div>
           <div class="seg-orig">${escapeHtml(s.text)}</div>
-          <textarea class="field-textarea compact" rows="2" data-vid-seg-idx="${idx}" placeholder="点击「一键等时长翻译字幕」自动生成">${escapeHtml(trList[idx] || "")}</textarea>
+          <textarea class="field-textarea compact" rows="2" data-vid-seg-idx="${idx}" placeholder="点击「翻译字幕」自动生成">${escapeHtml(trList[idx] || "")}</textarea>
         </div>
       `)
       .join("");

@@ -2,7 +2,7 @@
 
 ## Responsible Voice Cloning Guidelines
 
-VoxPoly Studio is built for legitimate multilingual content creation, accessibility, education, podcasting, and localization. By using this software, you agree to:
+OmniVoiceStudio is built for legitimate multilingual content creation, accessibility, education, podcasting, and localization. By using this software, you agree to:
 
 1. **Consent First**: Only clone your own voice or voices for which you have obtained explicit, informed consent from the speaker.
 2. **No Impersonation or Fraud**: Never use generated audio or dubbed videos for impersonation, social engineering, defamation, political disinformation, or bypassing voice biometrics.
@@ -22,4 +22,4 @@ VoxPoly Studio is built for legitimate multilingual content creation, accessibil
 
 ## Reporting Vulnerabilities
 
-If you discover a security issue in VoxPoly Studio, please open a private security advisory on GitHub instead of posting exploit details publicly.
+If you discover a security issue in OmniVoiceStudio, please open a private security advisory on GitHub instead of posting exploit details publicly.

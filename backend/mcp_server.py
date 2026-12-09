@@ -1,4 +1,4 @@
-"""Built-in Model Context Protocol (MCP) stdio server for VoxPoly Studio V3.
+"""Built-in Model Context Protocol (MCP) stdio server for OmniVoiceStudio V3.
 
 Lets Antigravity, Claude Desktop, Cursor, or Codex directly invoke your local
 voiceprints to speak, generate multilingual reels, produce podcasts, or verify watermarks.
@@ -9,7 +9,7 @@ Usage in mcp_config.json:
     "voxpoly": {
       "command": "/path/to/.venv/bin/python",
       "args": ["-m", "backend.mcp_server"],
-      "cwd": "/path/to/voxpoly-studio",
+      "cwd": "/path/to/OmniVoiceStudio",
       "env": { "VOXPOLY_API_URL": "http://127.0.0.1:8765" }
     }
   }

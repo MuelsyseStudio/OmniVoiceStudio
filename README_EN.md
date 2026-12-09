@@ -1,18 +1,18 @@
 <div align="center">
 
-# 🎙️ VoxPoly Studio V3.0 Pro
+# 🎙️ OmniVoiceStudio V3.0 Pro
 
 **Open-Source Multilingual Voice Cloning, Two-Host AI Podcast & Audiobook Studio, Multi-Speaker Video Dubbing, OpenAI TTS API & MCP Server**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-0D6E6E.svg)](./LICENSE)
 [![Python 3.10-3.12](https://img.shields.io/badge/Python-3.10%20--%203.12-blue.svg)](#quick-start)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zianxu78-ux/voxpoly-studio/blob/main/colab/VoxPoly_Colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MuelsyseStudio/OmniVoiceStudio/blob/main/colab/VoxPoly_Colab.ipynb)
 
 [简体中文](./README.md) · [English](./README_EN.md) · [Security & Responsible AI](./SECURITY.md)
 
 <br/>
 
-![VoxPoly Studio Preview](./docs/assets/studio-preview.png)
+![OmniVoiceStudio Preview](./docs/assets/studio-preview.png)
 
 </div>
 
@@ -43,16 +43,16 @@
 
 **Windows:**
 ```bat
-git clone https://github.com/zianxu78-ux/voxpoly-studio.git
-cd voxpoly-studio
+git clone https://github.com/MuelsyseStudio/OmniVoiceStudio.git
+cd OmniVoiceStudio
 install_windows.bat
 start_windows.bat
 ```
 
 **Linux / macOS (Apple Silicon supported):**
 ```bash
-git clone https://github.com/zianxu78-ux/voxpoly-studio.git
-cd voxpoly-studio
+git clone https://github.com/MuelsyseStudio/OmniVoiceStudio.git
+cd OmniVoiceStudio
 chmod +x install_linux_mac.sh start_linux_mac.sh
 ./install_linux_mac.sh            # Optional: --with-demucs --with-chatterbox --with-cosyvoice3 --all
 ./start_linux_mac.sh
@@ -70,7 +70,7 @@ Open `http://127.0.0.1:8765/` in your browser.
 ```bash
 curl -X POST http://127.0.0.1:8765/v1/audio/speech \
   -H "Content-Type: application/json" \
-  -d '{"model":"voxpoly-qwen3-1.7b","voice":"demo_official","input":"Hello from VoxPoly V3!","response_format":"mp3"}' \
+  -d '{"model":"voxpoly-qwen3-1.7b","voice":"demo_official","input":"Hello from OmniVoiceStudio V3!","response_format":"mp3"}' \
   --output hello.mp3
 ```
 
