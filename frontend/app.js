@@ -186,7 +186,7 @@
     $("workspaceIntro").dataset.workspace = tabName;
     $("workspaceTitle").textContent = workspace.title;
     $("workspaceDescription").textContent = workspace.description;
-    $("workspacePrimaryLink").textContent = workspace.action;
+    if ($("workspacePrimaryLink")) $("workspacePrimaryLink").textContent = workspace.action;
     $("workspaceAudio").hidden = tabName !== "audio";
     $("workspacePodcast").hidden = tabName !== "podcast";
     $("workspaceVideo").hidden = tabName !== "video";
@@ -258,14 +258,14 @@
     for (let i = 0; i < count; i++) {
       const val = Math.max(0.06, Math.min(1, Number(sampled[i]) || 0.1));
       const h = Math.max(3, val * (cssH - 8));
-      ctx.fillStyle = i / count <= progress ? "#6a4a8b" : "#bdb0cd";
+      ctx.fillStyle = progress > 0 && i / count <= progress ? "#c84618" : "#bcc5d3";
       ctx.beginPath();
       ctx.roundRect(i * (barW + gap), midY - h / 2, barW, h, 1.5);
       ctx.fill();
     }
     if (progress > 0 && progress < 1) {
       const px = progress * cssW;
-      ctx.strokeStyle = "#a95243";
+      ctx.strokeStyle = "#111827";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(px, 2);
@@ -518,7 +518,7 @@
     list.innerHTML = state.voices
       .map((v) => {
         const active = v.id === state.selectedVoiceId ? "active" : "";
-        const badge = v.is_demo ? "示范" : `${v.quality_score ?? "—"}分`;
+        const badge = v.is_demo ? "示范" : v.quality_score != null ? `${v.quality_score}分` : "已校准";
         const delBtn = v.is_demo ? "" : `<button type="button" class="btn-del-mini" data-del-voice="${escapeHtml(v.id)}">删除</button>`;
         return `
           <div class="voice-item ${active}">
@@ -555,7 +555,7 @@
 
   function renderActiveVoiceInspector() {
     const voice = state.voices.find((v) => v.id === state.selectedVoiceId);
-    $("workspaceVoiceLink").textContent = voice ? `声纹 · ${voice.name}` : "选择声纹";
+    if ($("workspaceVoiceLink")) $("workspaceVoiceLink").textContent = voice ? `声纹 · ${voice.name}` : "选择声纹";
     const box = $("voiceInspector");
     if (!voice) { box.hidden = true; return; }
     box.hidden = false;
@@ -623,7 +623,7 @@
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#776885";
+    ctx.strokeStyle = "#475569";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(12, canvas.height / 2);
@@ -681,7 +681,7 @@
         for (let i = 0; i < bars; i++) {
           const val = buf[i * step] / 255;
           const h = Math.max(4, val * (canvas.height - 14));
-          ctx.fillStyle = val > 0.85 ? "#f5a59a" : "#c9afe5";
+          ctx.fillStyle = val > 0.85 ? "#ef4444" : val > 0.62 ? "#f59e0b" : "#10b981";
           ctx.beginPath();
           ctx.roundRect(10 + i * (bw + 3), (canvas.height - h) / 2, bw, h, 2);
           ctx.fill();
@@ -2053,9 +2053,25 @@ docker compose up -d`;
       });
     });
 
+    const syncRangeSlider = (el) => {
+      if (!el) return;
+      el.style.setProperty("--attr-min", el.min || "0");
+      el.style.setProperty("--attr-max", el.max || "100");
+      el.style.setProperty("--control-value", el.value);
+    };
+    ["rngExag", "rngCfg", "vidBgmSlider"].forEach((id) => syncRangeSlider($(id)));
+
     $("cosyInstructInput").addEventListener("input", (e) => { state.cosyInstruct = e.target.value; renderCosyPresets(); });
-    $("rngExag").addEventListener("input", (e) => { state.exaggeration = parseFloat(e.target.value); $("valExag").textContent = state.exaggeration.toFixed(2); });
-    $("rngCfg").addEventListener("input", (e) => { state.cfgWeight = parseFloat(e.target.value); $("valCfg").textContent = state.cfgWeight.toFixed(2); });
+    $("rngExag").addEventListener("input", (e) => {
+      syncRangeSlider(e.target);
+      state.exaggeration = parseFloat(e.target.value);
+      $("valExag").textContent = state.exaggeration.toFixed(2);
+    });
+    $("rngCfg").addEventListener("input", (e) => {
+      syncRangeSlider(e.target);
+      state.cfgWeight = parseFloat(e.target.value);
+      $("valCfg").textContent = state.cfgWeight.toFixed(2);
+    });
 
     // Voice upload & mic
     const dz = $("dropzone");
@@ -2175,7 +2191,12 @@ docker compose up -d`;
     $("btnImportVideoUrl").addEventListener("click", importVideoFromUrl);
     $("vidEngineSelect").addEventListener("change", renderVideoLangChips);
     $("vidPreviewLangSelect").addEventListener("change", (e) => { state.videoPreviewLang = e.target.value; renderActiveVideo(); });
-    $("vidBgmSlider").addEventListener("input", (e) => { $("valBgmVol").textContent = `${Math.round(parseFloat(e.target.value) * 100)}%`; });
+    $("vidBgmSlider").addEventListener("input", (e) => {
+      e.target.style.setProperty("--attr-min", e.target.min || "0");
+      e.target.style.setProperty("--attr-max", e.target.max || "1.2");
+      e.target.style.setProperty("--control-value", e.target.value);
+      $("valBgmVol").textContent = `${Math.round(parseFloat(e.target.value) * 100)}%`;
+    });
     $("btnVideoTranslate").addEventListener("click", () => translateActiveVideo(false));
     $("btnVideoDub").addEventListener("click", startVideoDubbing);
 
